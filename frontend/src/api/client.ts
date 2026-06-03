@@ -5,23 +5,26 @@ const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 export class ApiError extends Error {
   statusCode?: number
   code?: string
+  requestId?: string
 
-  constructor(message: string, statusCode?: number, code?: string) {
+  constructor(message: string, statusCode?: number, code?: string, requestId?: string) {
     super(message)
     this.name = 'ApiError'
     this.statusCode = statusCode
     this.code = code
+    this.requestId = requestId
   }
 }
 
 async function parseResponse<T>(res: Response): Promise<T> {
   try {
-    const data = (await res.json()) as T & { error?: string; code?: string }
+    const data = (await res.json()) as T & { error?: string; code?: string; requestId?: string }
     if (!res.ok) {
       throw new ApiError(
         data.error ?? `Request failed with status ${res.status}`,
         res.status,
         data.code,
+        data.requestId,
       )
     }
     return data
